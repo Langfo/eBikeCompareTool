@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>eBike Hill &amp; Power Comparator</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="css/styles.css?v=21" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="-45 -95 90 100" aria-hidden="true" id="logoBike"></svg>
+      <div>
+        <h1>eBike Hill &amp; Power Comparator</h1>
+        <p class="sub">Compare e-bike models side by side – take-off, cruising and climbing, with your riders and your streets.</p>
+      </div>
+    </div>
+    <div class="pickers">
+      <label>Brand <select id="brandSel"></select></label>
+      <label class="chk-pill"><input type="checkbox" id="enOnly" /> EN15194 only</label>
+      <label>Motor
+        <select id="motorFilter" aria-label="Filter by motor rating">
+          <option value="all">All ratings</option>
+          <option value="250">250 W</option>
+          <option value="500">500 W</option>
+          <option value="750">750 W</option>
+          <option value="1000">1000 W+</option>
+        </select>
+      </label>
+      <span id="matchCount" class="match-count"></span>
+      <label><span class="dot" id="dotA"></span>Bike A <select id="bikeASel"></select></label>
+      <label><span class="dot" id="dotB"></span>Bike B <select id="bikeBSel"></select></label>
+      <button id="shareBtn" class="share-btn" title="Copy shareable link with all current settings">🔗 Share link</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="controls" aria-label="Rider and riding conditions">
+      <h2>Who's riding?</h2>
+      <div class="seg" role="radiogroup" aria-label="Number of riders">
+        <button data-riders="1" class="active" aria-pressed="true"><span class="ico">🧍</span><span>1 person</span></button>
+        <button data-riders="2" aria-pressed="false"><span class="ico">🧍🧍</span><span>2 people</span></button>
+      </div>
+      <label class="slider">Rider weight <output id="w1Out"></output>
+        <input type="range" id="w1" min="40" max="150" step="1" value="85" />
+      </label>
+      <label class="slider" id="w2Wrap" hidden>Passenger weight <output id="w2Out"></output>
+        <input type="range" id="w2" min="20" max="130" step="1" value="65" />
+      </label>
+      <label class="slider">Luggage / cargo <output id="cargoOut"></output>
+        <input type="range" id="cargo" min="0" max="40" step="1" value="0" />
+      </label>
+      <div id="loadWarn" class="warn" hidden></div>
+
+      <h2>Rider fitness</h2>
+      <select id="fitness" aria-label="Rider fitness">
+        <option value="60">Relaxed – 60 W sustained</option>
+        <option value="100" selected>Average adult – 100 W</option>
+        <option value="160">Regular rider – 160 W</option>
+        <option value="230">Fit cyclist – 230 W</option>
+      </select>
+
+      <h2>Riding</h2>
+      <label>Surface
+        <select id="surface"></select>
+      </label>
+      <label>Take-off style
+        <select id="drive">
+          <option value="pedal">Pedal assist (pedalling)</option>
+          <option value="throttle">Throttle only (no pedalling)</option>
+        </select>
+      </label>
+      <label id="modeWrap">Power mode (bikes with modes)
+        <select id="modeSel"></select>
+      </label>
+
+      <details class="saved-box" open>
+        <summary>⭐ Saved comparisons</summary>
+        <div class="save-row">
+          <input id="saveCompName" placeholder="Name (optional)" aria-label="Comparison name" />
+          <button id="saveCompBtn" class="primary" title="Save current bikes &amp; rider setup">💾 Save</button>
+        </div>
+        <ul id="savedComps" class="saved-list"></ul>
+      </details>
+
+      <details class="saved-box" open>
+        <summary>🗺️ Saved routes</summary>
+        <ul id="savedRoutesSide" class="saved-list"></ul>
+      </details>
+
+      <details class="legend-box" open>
+        <summary>Effort scale</summary>
+        <ul id="effortLegend"></ul>
+      </details>
+    </aside>
+
+    <main>
+      <section id="verdict" class="verdict" aria-live="polite"></section>
+
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="race" class="active">🏁 Hill race</button>
+        <button role="tab" data-tab="climb">⛰️ Climbing ability</button>
+        <button role="tab" data-tab="matrix">⚖️ Weight vs hill</button>
+        <button role="tab" data-tab="map">🗺️ Routes &amp; Map</button>
+        <button role="tab" data-tab="range">🔋 Range &amp; cost</button>
+        <button role="tab" data-tab="specs">📋 Specs &amp; legal</button>
+      </nav>
+
+      <!-- HILL RACE -->
+      <section class="panel active" id="tab-race" role="tabpanel">
+        <div class="scenario">
+          <span class="lbl">Scenario: take-off from standstill on</span>
+          <div id="gradBtns" class="grad-btns"></div>
+          <label class="custom">Custom
+            <input type="range" id="gradSlider" min="0" max="45" step="0.5" value="10" />
+            <output id="gradOut"></output>
+          </label>
+        </div>
+        <p class="hint" id="gradHint"></p>
+        <div class="race-wrap">
+          <svg id="raceSvg" viewBox="0 0 960 480" role="img" aria-label="Animated hill race between the two bikes"></svg>
+          <div class="race-side">
+            <div class="live" id="liveA"></div>
+            <div class="live" id="liveB"></div>
+            <div class="race-ctrl">
+              <button id="playBtn" class="primary">▶ Race</button>
+              <label>Speed <select id="playSpeed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3>Speed after take-off (100 m course)</h3><div id="speedChart"></div></div>
+          <div class="card"><h3>Results</h3><div id="raceTable"></div></div>
+        </div>
+      </section>
+
+      <!-- CLIMB -->
+      <section class="panel" id="tab-climb" role="tabpanel">
+        <div class="grid2">
+          <div class="card"><h3>Steady climbing speed vs gradient</h3><p class="hint">Rider pedals as hard as needed (up to their limit). 0 = has to walk.</p><div id="climbSpeed"></div></div>
+          <div class="card"><h3>Pedal power you must add to keep moving (7 km/h)</h3><p class="hint">Shaded bands show how it feels.</p><div id="climbPower"></div></div>
+        </div>
+        <div class="card"><h3>Effort strip – every degree of hill</h3><div id="effortStrip"></div></div>
+      </section>
+
+      <!-- MATRIX -->
+      <section class="panel" id="tab-matrix" role="tabpanel">
+        <p class="hint">How the total weight on the bike (riders + cargo) changes the effort on each gradient. Your current setup is outlined. Hatched columns exceed the bike's rated load.</p>
+        <div class="grid2" id="matrix"></div>
+      </section>
+
+      <!-- MAP -->
+      <section class="panel" id="tab-map" role="tabpanel">
+        <div class="map-tools">
+          <form id="searchForm" class="search"><input id="searchInput" placeholder="Search a street or suburb, e.g. 'Manly Wharf' or 'Seaforth NSW'" aria-label="Search location" /><button class="primary">Search</button></form>
+          <button id="locBtn" title="Use my location">📍 Me</button>
+          <label>Route
+            <select id="routeMode" aria-label="Routing mode">
+              <option value="trekking" selected>Bike paths &amp; quiet roads</option>
+              <option value="mtb">Prefer bike &amp; bush paths</option>
+              <option value="road">Direct roads</option>
+              <option value="straight">Straight line</option>
+            </select>
+          </label>
+          <button id="gpxBtn" type="button" title="Import a Strava or GPS .gpx file">📂 Import GPX</button>
+          <input type="file" id="gpxInput" accept=".gpx,application/gpx+xml,text/xml" hidden />
+          <button id="reverseBtn">⇄ Reverse direction</button>
+          <button id="clearBtn">✖ Clear</button>
+        </div>
+        <div id="savedRoutesBar" class="saved-routes-bar"></div>
+        <p class="hint" id="mapHint">Click the <b>start</b> (bottom) and <b>finish</b> (top) on the map. Uses OpenStreetMap bike paths, shared footpaths &amp; bush tracks; drag markers to adjust.</p>
+        <div id="map"></div>
+        <div id="mapResult"></div>
+      </section>
+
+      <!-- RANGE -->
+      <section class="panel" id="tab-range" role="tabpanel">
+        <div class="range-inputs">
+          <label class="slider">Cruising speed <output id="cruiseOut"></output><input type="range" id="cruise" min="10" max="25" step="1" value="22" /></label>
+          <label class="slider">Share of trip climbing <output id="hillFracOut"></output><input type="range" id="hillFrac" min="0" max="50" step="5" value="20" /></label>
+          <label class="slider">Typical hill <output id="hillDegOut"></output><input type="range" id="hillDeg" min="1" max="15" step="0.5" value="5" /></label>
+          <label class="slider">Electricity price <output id="elecOut"></output><input type="range" id="elec" min="0.1" max="0.6" step="0.01" value="0.33" /></label>
+        </div>
+        <div id="rangeOut" class="grid2"></div>
+      </section>
+
+      <!-- SPECS -->
+      <section class="panel" id="tab-specs" role="tabpanel">
+        <div class="card"><h3>Side by side</h3><div id="specTable"></div></div>
+        <div class="grid2">
+          <div class="card"><h3>Model assumptions (editable)</h3><p class="hint">Values marked <span class="badge">est.</span> are not published by the manufacturer. Adjust them if you know better – every chart updates.</p><div id="assumptions"></div></div>
+          <div class="card legal"><h3>Is a legal EN15194 bike right for me?</h3><div id="legal"></div></div>
+        </div>
+      </section>
+
+      <footer class="foot">Estimates from a physics model (gravity, rolling resistance, drag, motor torque/power limits, tyre grip). Real-world results vary with gearing, tyre pressure, wind, battery charge and rider technique. Specs sourced from fatboybikes.com.au, bikesonline.com.au, dirodi.com.au &amp; ampdbros.com.au, Dec 2026. Map © OpenStreetMap / CyclOSM · Elevation: Open‑Meteo (Copernicus DEM) · Routing: BRouter &amp; OSRM.</footer>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/bikes.js?v=15"></script>
+  <script src="js/physics.js?v=6"></script>
+  <script src="js/viz.js?v=6"></script>
+  <script src="js/map.js?v=20"></script>
+  <script src="js/app.js?v=19"></script>
+</body>
+</html>

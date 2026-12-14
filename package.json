@@ -1,0 +1,10 @@
+{
+  "name": "ebike-hill-comparator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compare e-bike models: take-off, cruising and hill climbing with SVG visualisations and a map-based hill checker.",
+  "scripts": {
+    "start": "npx --yes http-server -p 8080 -c-1 .",
+    "test": "node --test test/*.test.js"
+  }
+}
