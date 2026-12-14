@@ -4,39 +4,56 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>eBike Hill &amp; Power Comparator</title>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P2RLNPDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="css/styles.css?v=21" />
+  <link rel="stylesheet" href="css/styles.css?v=24" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
+      <button type="button" id="menuBtn" class="menu-btn" aria-label="Open rider &amp; settings menu" aria-expanded="false" aria-controls="controlsPane">☰</button>
       <svg width="34" height="34" viewBox="-45 -95 90 100" aria-hidden="true" id="logoBike"></svg>
       <div>
         <h1>eBike Hill &amp; Power Comparator</h1>
         <p class="sub">Compare e-bike models side by side – take-off, cruising and climbing, with your riders and your streets.</p>
       </div>
     </div>
-    <div class="pickers">
-      <label>Brand <select id="brandSel"></select></label>
-      <label class="chk-pill"><input type="checkbox" id="enOnly" /> EN15194 only</label>
-      <label>Motor
-        <select id="motorFilter" aria-label="Filter by motor rating">
-          <option value="all">All ratings</option>
-          <option value="250">250 W</option>
-          <option value="500">500 W</option>
-          <option value="750">750 W</option>
-          <option value="1000">1000 W+</option>
-        </select>
-      </label>
-      <span id="matchCount" class="match-count"></span>
-      <label><span class="dot" id="dotA"></span>Bike A <select id="bikeASel"></select></label>
-      <label><span class="dot" id="dotB"></span>Bike B <select id="bikeBSel"></select></label>
+    <div class="pickers" id="pickersBar">
+      <div class="filter-group" id="filterGroup">
+        <label>Brand <select id="brandSel"></select></label>
+        <label class="chk-pill"><input type="checkbox" id="enOnly" /> EN15194 only</label>
+        <label>Motor
+          <select id="motorFilter" aria-label="Filter by motor rating">
+            <option value="all">All ratings</option>
+            <option value="250">250 W</option>
+            <option value="500">500 W</option>
+            <option value="750">750 W</option>
+            <option value="1000">1000 W+</option>
+          </select>
+        </label>
+        <span id="matchCount" class="match-count"></span>
+      </div>
+      <label class="bike-pick"><span class="dot" id="dotA"></span>Bike A <select id="bikeASel"></select></label>
+      <label class="bike-pick"><span class="dot" id="dotB"></span>Bike B <select id="bikeBSel"></select></label>
+      <button type="button" id="filterToggle" class="share-btn filter-toggle" aria-expanded="false" aria-controls="filterGroup">🎛️ Filters</button>
       <button id="shareBtn" class="share-btn" title="Copy shareable link with all current settings">🔗 Share link</button>
     </div>
   </header>
 
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
   <div class="layout">
-    <aside class="controls" aria-label="Rider and riding conditions">
+    <aside class="controls" id="controlsPane" aria-label="Rider and riding conditions">
+      <div class="drawer-head">
+        <strong>⚙️ Rider &amp; settings</strong>
+        <button type="button" id="drawerClose" class="drawer-close" aria-label="Close menu">✕</button>
+      </div>
+      <div id="controlsBody" class="controls-body">
       <h2>Who's riding?</h2>
       <div class="seg" role="radiogroup" aria-label="Number of riders">
         <button data-riders="1" class="active" aria-pressed="true"><span class="ico">🧍</span><span>1 person</span></button>
@@ -93,6 +110,7 @@
         <summary>Effort scale</summary>
         <ul id="effortLegend"></ul>
       </details>
+      </div>
     </aside>
 
     <main>
@@ -202,7 +220,7 @@
   <script src="js/bikes.js?v=15"></script>
   <script src="js/physics.js?v=6"></script>
   <script src="js/viz.js?v=6"></script>
-  <script src="js/map.js?v=20"></script>
-  <script src="js/app.js?v=19"></script>
+  <script src="js/map.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
 </body>
 </html>

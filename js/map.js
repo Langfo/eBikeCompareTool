@@ -446,6 +446,7 @@ window.MapTool = (function () {
     reqSeq++;
     pendingPts = null;
     if (App.showTab) App.showTab('map');
+    if (App.closeDrawer) App.closeDrawer();
     if (!map) show();
     if ($('routeMode') && item.routeMode) $('routeMode').value = item.routeMode;
     clear(true);

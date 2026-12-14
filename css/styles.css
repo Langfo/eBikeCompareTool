@@ -21,8 +21,12 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 select { padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line); background: #fff; max-width: 100%; }
 
 .topbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 12px 20px; background: linear-gradient(90deg, #1d3a45, #264653); color: #fff; }
-.brand { display: flex; gap: 12px; align-items: center; }
+.brand { display: flex; gap: 10px; align-items: center; }
+.menu-btn { display: none; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; font-size: 1.35rem; line-height: 1; background: #ffffff20; color: #fff; border: 1px solid #ffffff44; border-radius: 8px; flex-shrink: 0; }
+.menu-btn:hover { background: #ffffff35; border-color: #fff; }
 .pickers { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.filter-group { display: contents; }
+.filter-toggle { display: none; }
 .pickers label { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
 .chk-pill { background: #ffffff18; padding: 4px 9px; border-radius: 8px; border: 1px solid #ffffff30; cursor: pointer; user-select: none; }
 .chk-pill input { margin: 0; accent-color: #2a9d8f; }
@@ -32,8 +36,63 @@ select { padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line); ba
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
 
 .layout { display: grid; grid-template-columns: 270px 1fr; gap: 16px; padding: 16px; max-width: 1500px; margin: 0 auto; }
-@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-.controls { background: var(--card); border-radius: var(--radius); padding: 4px 16px 16px; align-self: start; position: sticky; top: 12px; box-shadow: 0 1px 3px #0001; }
+.controls { background: var(--card); border-radius: var(--radius); padding: 4px 16px 16px; align-self: start; position: sticky; top: 12px; box-shadow: 0 1px 3px #0001; min-width: 0; }
+.drawer-head { display: none; }
+.drawer-close { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 10px; font-size: 1rem; line-height: 1; }
+.drawer-backdrop { position: fixed; inset: 0; background: #0006; z-index: 1100; }
+@media (max-width: 900px) {
+  .menu-btn { display: inline-flex; }
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .brand { width: 100%; }
+  .brand h1 { font-size: 1.05rem; }
+  .sub { display: none; }
+  .pickers { width: 100%; gap: 6px 8px; }
+  .filter-toggle { display: inline-flex; }
+  .filter-group { display: none; width: 100%; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 6px 0 2px; border-top: 1px solid #ffffff22; }
+  .pickers.filters-open .filter-group { display: flex; }
+  .pickers label { flex: 1 1 135px; min-width: 0; font-size: .8rem; }
+  .pickers select { flex: 1; min-width: 0; font-size: .82rem; }
+  .layout { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
+  .controls {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(86vw, 320px);
+    max-width: 100%;
+    z-index: 1200;
+    border-radius: 0 14px 14px 0;
+    padding: 0 16px 24px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    transform: translateX(-105%);
+    transition: transform .22s ease;
+    box-shadow: 4px 0 24px #0004;
+  }
+  .controls.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    z-index: 2;
+    color: var(--accent);
+  }
+  .controls h2:first-child { margin-top: 12px; }
+}
+@media (max-width: 600px) {
+  .verdict { grid-template-columns: 1fr; padding: 12px; gap: 10px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .tabs button { white-space: nowrap; flex: 0 0 auto; font-size: .85rem; }
+  .search { min-width: 0; width: 100%; }
+  .save-route-form { width: 100%; }
+  .save-route-form input { min-width: 0; flex: 1; }
+  #map { height: 320px; }
+}
 .controls label { display: block; font-size: .88rem; margin: 8px 0; }
 .controls select { width: 100%; margin-top: 4px; }
 .slider output { float: right; font-weight: 600; }

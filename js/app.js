@@ -46,7 +46,7 @@
   const setupFor = (b, over) => P.makeSetup(b, Object.assign({ riders: riderList(), cargoKg: state.cargo, fitnessW: state.fitness, surface: state.surface }, over || {}));
   const setupSummary = () => {
     const s = setupFor(pair()[0]);
-    const who = state.riders === 2 ? `2 people (${s.payloadKg} kg)` : `1 adult (${s.payloadKg} kg)`;
+    const who = state.riders === 2 ? `2 people (${s.payloadKg} kg)` : `1 person (${s.payloadKg} kg)`;
     return `${who} · ${state.fitness} W fitness · ${P.SURFACES[state.surface].label.toLowerCase()}`;
   };
   const fmt = (x, d = 0) => (x == null || !isFinite(x) ? '–' : Number(x).toFixed(d));
@@ -209,6 +209,7 @@
     $('gradSlider').value = String(state.gradient);
     fillBikeSelectors();
     renderAll();
+    if (window._closeDrawer) window._closeDrawer();
     if (item.mapFrom && item.mapTo && MapTool.loadRouteCoords) {
       MapTool.loadRouteCoords(item.mapFrom.split(',').map(Number), item.mapTo.split(',').map(Number), item.mapRoute);
     }
@@ -277,6 +278,24 @@
     $('surface').onchange = (e) => { state.surface = e.target.value; renderAll(); };
     $('drive').onchange = (e) => { state.drive = e.target.value; renderAll(); };
     $('modeSel').onchange = (e) => { state.mode = e.target.value; renderAll(); };
+    const setDrawer = (open) => {
+      if (!$('controlsPane')) return;
+      $('controlsPane').classList.toggle('open', open);
+      if ($('drawerBackdrop')) $('drawerBackdrop').hidden = !open;
+      if ($('menuBtn')) $('menuBtn').setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    window._closeDrawer = () => setDrawer(false);
+    if ($('menuBtn')) $('menuBtn').onclick = () => setDrawer(!$('controlsPane').classList.contains('open'));
+    if ($('drawerClose')) $('drawerClose').onclick = () => setDrawer(false);
+    if ($('drawerBackdrop')) $('drawerBackdrop').onclick = () => setDrawer(false);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+    if ($('filterToggle') && $('pickersBar')) {
+      $('filterToggle').onclick = () => {
+        const open = $('pickersBar').classList.toggle('filters-open');
+        $('filterToggle').setAttribute('aria-expanded', String(open));
+      };
+    }
     if ($('saveCompBtn')) $('saveCompBtn').onclick = saveCurrentComp;
     if ($('saveCompName')) $('saveCompName').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); saveCurrentComp(); } };
     renderSavedComps();
@@ -717,7 +736,7 @@
   }
 
   window.App = {
-    pair, setupFor, setupSummary, syncUrl, showTab, refreshVerdict: renderVerdict, pctTxt, fmt,
+    pair, setupFor, setupSummary, syncUrl, showTab, closeDrawer: () => { if (window._closeDrawer) window._closeDrawer(); }, refreshVerdict: renderVerdict, pctTxt, fmt,
     effortAt: (b, deg) => P.effort(b, setupFor(b), deg),
     useGradient(deg) {
       const d = Math.round(deg * 2) / 2;
